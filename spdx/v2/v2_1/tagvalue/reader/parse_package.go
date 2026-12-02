@@ -95,6 +95,8 @@ func (parser *tvParser) parsePairFromPackage(tag string, value string) error {
 			parser.pkg.FilesAnalyzed = false
 		} else if value == "true" {
 			parser.pkg.FilesAnalyzed = true
+		} else {
+			return fmt.Errorf("invalid FilesAnalyzed value %q: must be %q or %q", value, "true", "false")
 		}
 	case "PackageVerificationCode":
 		parser.pkg.PackageVerificationCode = extractCodeAndExcludes(value)

@@ -1095,3 +1095,23 @@ func TestParserPackageWithoutSpdxIdentifierThrowsError(t *testing.T) {
 		t.Errorf("package without SPDX Identifier getting accepted")
 	}
 }
+
+func TestParserRejectsInvalidFilesAnalyzedValue(t *testing.T) {
+	parser := tvParser{
+		doc: &v2_1.Document{Packages: []*v2_1.Package{}},
+		st:  psPackage,
+		pkg: &v2_1.Package{},
+	}
+
+	err := parser.parsePairFromPackage("PackageName", "p1")
+	if err != nil {
+		t.Errorf("expected nil error, got %v", err)
+	}
+
+	for _, value := range []string{"TRUE", "True", "FALSE", "False", "yes", ""} {
+		err = parser.parsePairFromPackage("FilesAnalyzed", value)
+		if err == nil {
+			t.Errorf("expected non-nil error for FilesAnalyzed value %q, got nil", value)
+		}
+	}
+}
