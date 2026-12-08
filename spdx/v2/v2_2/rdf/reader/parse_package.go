@@ -302,10 +302,25 @@ func isDownloadLocationValid(locationURI string) bool {
 
 	// SPDX permits scp-like Git download locations such as
 	// git+git@git.myproject.org:MyProject, which are not valid URI references.
-	at := strings.IndexByte(locationURI, '@')
-	colon := strings.LastIndexByte(locationURI, ':')
-	return at > 0 && colon > at+1 && colon < len(locationURI)-1 &&
-		strings.Contains(locationURI[:at], "+") && !strings.ContainsAny(locationURI, " \t\r\n")
+	if !strings.HasPrefix(locationURI, "git+") {
+		return false
+	}
+
+	scpLikeLocation := strings.TrimPrefix(locationURI, "git+")
+	colon := strings.IndexByte(scpLikeLocation, ':')
+	if colon <= 0 || colon == len(scpLikeLocation)-1 {
+		return false
+	}
+
+	authority := scpLikeLocation[:colon]
+	if strings.ContainsAny(authority, " \t\r\n/") {
+		return false
+	}
+	if at := strings.LastIndexByte(authority, '@'); at == 0 || at == len(authority)-1 {
+		return false
+	}
+
+	return !strings.ContainsAny(scpLikeLocation[colon+1:], " \t\r\n")
 }
 
 // validates the download location and sets it if it is valid

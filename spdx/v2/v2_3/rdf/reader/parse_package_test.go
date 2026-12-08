@@ -764,6 +764,17 @@ func Test_setDocumentLocationFromURI(t *testing.T) {
 		t.Errorf("expected: %v, got: %v", inputURI, pkg.PackageDownloadLocation)
 	}
 
+	for _, invalidURI := range []string{
+		"https+git@git.myproject.org:MyProject",
+		"git+git@:MyProject",
+		"git+git@git.myproject.org:My Project",
+	} {
+		pkg = &spdx.Package{}
+		if err = setDocumentLocationFromURI(pkg, invalidURI); err == nil {
+			t.Errorf("expected an error for invalid download location %q", invalidURI)
+		}
+	}
+
 	// TestCase 3: invalid uri
 	inputURI = " "
 	pkg = &spdx.Package{}
